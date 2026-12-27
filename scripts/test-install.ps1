@@ -4,6 +4,9 @@ if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
     throw 'Windows is required for the installer test.'
 }
 
+# Load Get-FileHash from this host even if the parent supplied a different PSModulePath.
+Import-Module "$PSHOME/Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1" -ErrorAction Stop
+
 $installer = Join-Path $PSScriptRoot '..\install.ps1'
 $root = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 $fixture = Join-Path $root 'release.zip'

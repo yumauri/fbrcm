@@ -45,7 +45,9 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           install: false
-      - run: mise run test:install:windows
+      - name: Test installer in Windows PowerShell
+        shell: cmd
+        run: mise run --skip-tools test:install:windows
 
   documentation:
     runs-on: ubuntu-latest
