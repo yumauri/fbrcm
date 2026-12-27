@@ -50,9 +50,6 @@ func (r DoctorReport) Failed() bool {
 // Doctor runs non-interactive local and live diagnostics. It never starts an
 // OAuth login flow and never writes refreshed credentials.
 func (s *Core) Doctor(ctx context.Context) DoctorReport {
-	if ctx == nil {
-		ctx = context.Background()
-	}
 	ctx = s.WithFirebaseRequestController(ctx)
 	report := DoctorReport{Offline: firebase.IsOffline()}
 

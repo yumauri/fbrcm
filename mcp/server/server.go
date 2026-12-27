@@ -44,7 +44,6 @@ type tool struct {
 }
 
 type operation struct {
-	ctx             context.Context
 	cancel          context.CancelFunc
 	key             string
 	tool            *tool
@@ -199,7 +198,7 @@ func (s *Server) call(ctx context.Context, req *mcp.CallToolRequest, t *tool) (*
 			return completed(s.failure(t, shared.InvalidArgument(fmt.Errorf("unsolicited input responses or too many pending operations"))))
 		}
 		opCtx, cancel := context.WithTimeout(s.ctx, s.options.RequestTimeout)
-		op = &operation{ctx: opCtx, cancel: cancel, key: rand.Text(), tool: t, input: invocation, canonical: canonical, session: req.Session, done: make(chan struct{}), events: make(chan *inputRequest, 1), interactionGate: make(chan struct{}, 1)}
+		op = &operation{cancel: cancel, key: rand.Text(), tool: t, input: invocation, canonical: canonical, session: req.Session, done: make(chan struct{}), events: make(chan *inputRequest, 1), interactionGate: make(chan struct{}, 1)}
 		if caps := req.ClientCapabilities(); caps != nil && caps.Elicitation != nil {
 			op.urlAuth = caps.Elicitation.URL != nil
 			op.form = caps.Elicitation.Form != nil || caps.Elicitation.URL == nil
@@ -207,7 +206,7 @@ func (s *Server) call(ctx context.Context, req *mcp.CallToolRequest, t *tool) (*
 		op.urlAuth = op.urlAuth && !s.options.Stateless && s.options.BrowserAuth == "auto"
 		s.jobs[op.key] = op
 		s.wg.Add(1)
-		go s.run(op)
+		go s.run(opCtx, op) //nolint:contextcheck // The server owns the operation across continuation requests.
 	}
 	s.mu.Unlock()
 	select {
@@ -285,7 +284,7 @@ func (op *operation) ask(ctx context.Context, params *mcp.ElicitParams) bool {
 	}
 }
 
-func (s *Server) run(op *operation) {
+func (s *Server) run(opCtx context.Context, op *operation) {
 	defer s.wg.Done()
 	defer op.cancel()
 	defer close(op.done)
@@ -306,9 +305,9 @@ func (s *Server) run(op *operation) {
 			return
 		}
 		message := "Allow fbrcm " + catalog[op.tool.capability.ID].name + " with these exact inputs? " + string(op.canonical)
-		if !op.ask(op.ctx, &mcp.ElicitParams{Mode: "form", Message: message, RequestedSchema: confirmationSchema()}) {
-			if op.ctx.Err() != nil {
-				op.result = s.failure(op.tool, op.ctx.Err())
+		if !op.ask(opCtx, &mcp.ElicitParams{Mode: "form", Message: message, RequestedSchema: confirmationSchema()}) {
+			if opCtx.Err() != nil {
+				op.result = s.failure(op.tool, opCtx.Err())
 				return
 			}
 			op.result = s.failure(op.tool, shared.InteractionRequired("mutation confirmation was declined, canceled, or timed out; no operation was started", true, ""))
@@ -318,11 +317,11 @@ func (s *Server) run(op *operation) {
 	select {
 	case s.gate <- struct{}{}:
 		defer func() { <-s.gate }()
-	case <-op.ctx.Done():
-		op.result = s.failure(op.tool, op.ctx.Err())
+	case <-opCtx.Done():
+		op.result = s.failure(op.tool, opCtx.Err())
 		return
 	}
-	if err := op.ctx.Err(); err != nil {
+	if err := opCtx.Err(); err != nil {
 		op.result = s.failure(op.tool, err)
 		return
 	}
@@ -330,7 +329,7 @@ func (s *Server) run(op *operation) {
 		if event.Done {
 			return
 		}
-		ctx, cancel := context.WithTimeout(op.ctx, s.options.AuthTimeout)
+		ctx, cancel := context.WithTimeout(opCtx, s.options.AuthTimeout)
 		defer cancel()
 		if !op.ask(ctx, &mcp.ElicitParams{Mode: "url", Message: "Sign in to Google to continue this Firebase operation.", URL: event.URL, ElicitationID: rand.Text()}) {
 			if event.Cancel != nil {
@@ -338,7 +337,7 @@ func (s *Server) run(op *operation) {
 			}
 		}
 	}
-	op.result = s.execute(op.ctx, op.tool.capability, op.input, mutation, op.urlAuth, observer)
+	op.result = s.execute(opCtx, op.tool.capability, op.input, mutation, op.urlAuth, observer)
 }
 
 func confirmationSchema() any {

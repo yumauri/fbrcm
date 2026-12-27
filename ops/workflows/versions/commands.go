@@ -42,7 +42,7 @@ func resolveVersionProject(cmd invocation.Call, svc *core.Core, query string, ca
 		return shared.ResolveProjectTargetForExecution(ctx, cmd, svc, query)
 	}
 	if cachedOnly {
-		return shared.ResolveCachedProjectTargetArg(cmd, query)
+		return shared.ResolveCachedProjectTargetArg(ctx, cmd, query)
 	}
 	return shared.ResolveProjectTargetArg(ctx, cmd, svc, query)
 }

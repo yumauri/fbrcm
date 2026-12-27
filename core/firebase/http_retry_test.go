@@ -77,7 +77,7 @@ func TestResilientTransportDoesNotRetryCanceledRequest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := transport.RoundTrip(req); !errors.Is(err, context.Canceled) {
+	if err := roundTripAndClose(transport, req); !errors.Is(err, context.Canceled) {
 		t.Fatalf("RoundTrip error = %v, want context canceled", err)
 	}
 	if attempts != 1 {

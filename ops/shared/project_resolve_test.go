@@ -83,7 +83,7 @@ func TestResolveProjectScopedResourceRequiresLiteralIDStateless(t *testing.T) {
 
 func TestResolveProjectNumberUsesConfiguredProject(t *testing.T) {
 	cmd := &cobra.Command{Use: "show"}
-	project, err := resolveProjectNumber(cmd, []core.Project{
+	project, err := resolveProjectNumber(CommandContext(cmd), cmd, []core.Project{
 		{Name: "Other", ProjectID: "other", ProjectNumber: "456"},
 		{Name: "Demo", ProjectID: "demo", ProjectNumber: "123", AuthID: "main"},
 	}, "123")
@@ -95,7 +95,7 @@ func TestResolveProjectNumberUsesConfiguredProject(t *testing.T) {
 func TestResolveProjectNumberReportsMissingProfileMapping(t *testing.T) {
 	cmd := &cobra.Command{Use: "show"}
 	cmd.SetOut(&bytes.Buffer{})
-	_, err := resolveProjectNumber(cmd, []core.Project{{Name: "Demo", ProjectID: "demo", ProjectNumber: "123"}}, "456")
+	_, err := resolveProjectNumber(CommandContext(cmd), cmd, []core.Project{{Name: "Demo", ProjectID: "demo", ProjectNumber: "123"}}, "456")
 	var selection *ProjectResolutionError
 	if !errors.As(err, &selection) || selection.Kind != "not_found" || selection.Query != "456" || !strings.Contains(err.Error(), "--project") {
 		t.Fatalf("resolveProjectNumber() error = %#v", err)
@@ -183,7 +183,7 @@ func TestResolveProjectArgWithFilterUsesExactThenFilterPrecedence(t *testing.T) 
 	for _, tt := range tests {
 		t.Run(tt.query, func(t *testing.T) {
 			cmd := &cobra.Command{Use: "show"}
-			project, err := resolveProjectArgWithAliases(cmd, projects, tt.query, aliases)
+			project, err := resolveProjectArgWithAliases(CommandContext(cmd), cmd, projects, tt.query, aliases)
 			if err != nil || project.ProjectID != tt.want {
 				t.Fatalf("resolveProjectArgWithAliases(%q) = %#v, %v; want %q", tt.query, project, err, tt.want)
 			}
@@ -200,7 +200,7 @@ func TestResolveProjectArgWithFilterReportsOnlyMatchingVariants(t *testing.T) {
 	var output bytes.Buffer
 	cmd := &cobra.Command{Use: "show"}
 	cmd.SetOut(&output)
-	_, err := resolveProjectArgWithAliases(cmd, projects, "pr", nil)
+	_, err := resolveProjectArgWithAliases(CommandContext(cmd), cmd, projects, "pr", nil)
 	var selection *ProjectResolutionError
 	if !errors.As(err, &selection) || selection.Kind != "ambiguous" || len(selection.Candidates) != 2 {
 		t.Fatalf("resolution error = %#v", err)
@@ -213,7 +213,7 @@ func TestResolveProjectArgWithFilterReportsOnlyMatchingVariants(t *testing.T) {
 func TestResolveProjectArgWithFilterDoesNotFilterAliases(t *testing.T) {
 	cmd := &cobra.Command{Use: "show"}
 	cmd.SetOut(&bytes.Buffer{})
-	_, err := resolveProjectArgWithAliases(cmd, []core.Project{{Name: "Production", ProjectID: "production-a"}}, "/shortcut", map[string]string{"shortcut": "production-a"})
+	_, err := resolveProjectArgWithAliases(CommandContext(cmd), cmd, []core.Project{{Name: "Production", ProjectID: "production-a"}}, "/shortcut", map[string]string{"shortcut": "production-a"})
 	var selection *ProjectResolutionError
 	if !errors.As(err, &selection) || selection.Kind != "not_found" {
 		t.Fatalf("alias filter error = %#v", err)
@@ -280,7 +280,7 @@ func TestResolveCachedProjectTargetArgUsesAliasAndConfiguredPrimary(t *testing.T
 		"server@=ACME-PRODUCTION-42": "server@acme-production-42",
 		"server@production":          "server@acme-production-42",
 	} {
-		got, err := ResolveCachedProjectTargetArg(cmd, query)
+		got, err := ResolveCachedProjectTargetArg(CommandContext(cmd), cmd, query)
 		if err != nil || got.ProjectID != want {
 			t.Fatalf("ResolveCachedProjectTargetArg(%q) = %#v, %v; want %q", query, got, err, want)
 		}
@@ -394,7 +394,7 @@ func TestResolveCachedProjectTargetArgUsesConfiguredPrimary(t *testing.T) {
 		"client@demo": "demo",
 		"server@demo": "server@demo",
 	} {
-		got, err := ResolveCachedProjectTargetArg(cmd, input)
+		got, err := ResolveCachedProjectTargetArg(CommandContext(cmd), cmd, input)
 		if err != nil || got.ProjectID != want {
 			t.Fatalf("ResolveCachedProjectTargetArg(%q) = %#v, %v; want %q", input, got, err, want)
 		}
@@ -439,7 +439,7 @@ func TestResolveCachedProjectTargetArgCanonicalizesClientAndServer(t *testing.T)
 		"client@demo": "demo",
 		"server@Demo": "server@demo",
 	} {
-		project, err := ResolveCachedProjectTargetArg(cmd, input)
+		project, err := ResolveCachedProjectTargetArg(CommandContext(cmd), cmd, input)
 		if err != nil {
 			t.Fatalf("ResolveCachedProjectTargetArg(%q) = %v", input, err)
 		}

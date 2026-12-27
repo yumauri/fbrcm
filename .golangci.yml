@@ -10,6 +10,9 @@ linters:
     - misspell
     - modernize
     - errcheck
+    - bodyclose
+    - contextcheck
+    - errorlint
 
 formatters:
   enable:

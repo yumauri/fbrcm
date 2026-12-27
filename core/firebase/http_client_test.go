@@ -207,6 +207,15 @@ func TestResilientTransportRetriesOn503(t *testing.T) {
 	}
 }
 
+// roundTripAndClose is for transport tests that only inspect the error.
+func roundTripAndClose(transport http.RoundTripper, req *http.Request) error {
+	resp, err := transport.RoundTrip(req)
+	if resp != nil {
+		_ = resp.Body.Close()
+	}
+	return err
+}
+
 func TestResilientTransportOffline(t *testing.T) {
 	SetOfflineMode(true)
 	t.Cleanup(func() { SetOfflineMode(false) })
@@ -216,8 +225,8 @@ func TestResilientTransportOffline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = transport.RoundTrip(req)
-	if err != ErrOffline {
+	err = roundTripAndClose(transport, req)
+	if !errors.Is(err, ErrOffline) {
 		t.Fatalf("err = %v, want ErrOffline", err)
 	}
 }
@@ -279,7 +288,7 @@ func TestResilientTransportRejectsMissingQuotaProjectBeforeNetwork(t *testing.T)
 		t.Fatal(err)
 	}
 
-	_, err = transport.RoundTrip(req)
+	err = roundTripAndClose(transport, req)
 	if _, ok := errors.AsType[*QuotaProjectInvariantError](err); !ok {
 		t.Fatalf("RoundTrip error = %#v, want QuotaProjectInvariantError", err)
 	}

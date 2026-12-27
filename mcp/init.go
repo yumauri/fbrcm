@@ -20,7 +20,7 @@ import (
 func Run(ctx context.Context, service *core.Core, version, commit, date string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	progress.Configure(stderr, false)
 	defer progress.Stop()
-	root := rootCommand(service, version, commit, date)
+	root := rootCommand(service, version, commit, date) //nolint:contextcheck // Cobra receives the invocation context via SetContext below.
 	defer contract.UnregisterResponses(root)
 	root.SetArgs(args)
 	root.SetContext(shared.WithMachineState(ctx))
@@ -37,7 +37,7 @@ func Run(ctx context.Context, service *core.Core, version, commit, date string, 
 		err = ctx.Err()
 	}
 	if jsonMode {
-		envelope := contract.BuildEnvelope(cmd, version, captured.Bytes(), err)
+		envelope := contract.BuildEnvelope(cmd, version, captured.Bytes(), err) //nolint:contextcheck // Use the executed command's context, including its machine state.
 		if writeErr := contract.Write(stdout, envelope); writeErr != nil {
 			_, _ = fmt.Fprintln(stderr, writeErr)
 			return 13
@@ -46,7 +46,7 @@ func Run(ctx context.Context, service *core.Core, version, commit, date string, 
 	}
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
-		return contract.ExitCode(cmd, err)
+		return contract.ExitCode(cmd, err) //nolint:contextcheck // Classification reads the executed command's context.
 	}
 	return 0
 }

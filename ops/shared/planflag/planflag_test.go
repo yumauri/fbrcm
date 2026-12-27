@@ -1,6 +1,7 @@
 package planflag
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/spf13/cobra"
@@ -27,7 +28,7 @@ func TestOutputPath(t *testing.T) {
 			t.Fatal(err)
 		}
 		_, _, err := OutputPath(cmd)
-		if _, ok := err.(*machine.ArgumentError); !ok {
+		if _, ok := errors.AsType[*machine.ArgumentError](err); !ok {
 			t.Fatalf("%q error = %T %v", invalid, err, err)
 		}
 	}

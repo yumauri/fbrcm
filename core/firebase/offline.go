@@ -57,10 +57,7 @@ func initOfflineMode(raw string, envSet, shouldProbe bool, probe func() error) {
 }
 
 func defaultConnectivityProbe(parent context.Context) error {
-	if parent == nil {
-		parent = context.Background()
-	}
-	ctx, cancel := context.WithTimeout(parent, offlineProbeTimeout)
+	ctx, cancel := context.WithTimeout(contextOrBackground(parent), offlineProbeTimeout)
 	defer cancel()
 
 	client := &http.Client{Transport: http.DefaultTransport}

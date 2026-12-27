@@ -1,6 +1,7 @@
 package core
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -80,14 +81,10 @@ func (s *Core) GoogleAuthAvailable() bool {
 }
 
 func NewService(ctx context.Context, options ...ServiceOption) (*Core, error) {
-	if ctx == nil {
-		ctx = context.Background()
-	}
-
 	corelog.For("core").Debug("core service initialized")
 
 	service := &Core{
-		ctx:                ctx,
+		ctx:                cmp.Or(ctx, context.Background()),
 		applicationVersion: "dev",
 		firebase:           make(map[string]*firebase.Service),
 		firebaseRequests:   firebase.NewRequestController(firebase.DefaultRequestPolicy()),
@@ -379,11 +376,7 @@ func (s *Core) EnsureAuthLogin(ctx context.Context, authID string, noOpen bool) 
 	if err != nil {
 		return err
 	}
-	serviceCtx := s.ctx
-	if ctx != nil {
-		serviceCtx = ctx
-	}
-	serviceCtx = s.WithFirebaseRequestController(serviceCtx)
+	serviceCtx := s.firebaseClientContext(ctx)
 	serviceCtx, autoOpen := s.oauthAuthorizationContext(serviceCtx, authID, !noOpen)
 	fb, err := firebase.NewServiceForAuth(serviceCtx, auth, autoOpen, s.googleOAuthCredentials)
 	if err != nil {

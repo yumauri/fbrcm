@@ -428,7 +428,7 @@ func loadCompareConfigs(ctx context.Context, cmd invocation.Call, svc *core.Core
 	}
 	resolveProject := func(query string) (core.Project, error) {
 		if cached {
-			return shared.ResolveCachedProjectTargetArg(cmd, query)
+			return shared.ResolveCachedProjectTargetArg(ctx, cmd, query)
 		}
 		return shared.ResolveProjectTargetForExecution(ctx, cmd, svc, query)
 	}

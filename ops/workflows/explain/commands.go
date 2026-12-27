@@ -246,7 +246,7 @@ func resolveProject(cmd invocation.Call, svc *core.Core, query string, exchange 
 			project, err = shared.ResolveProjectNumberForExecution(ctx, cmd, svc, query)
 		}
 	} else if cached {
-		project, err = shared.ResolveCachedProjectTargetArg(cmd, query)
+		project, err = shared.ResolveCachedProjectTargetArg(ctx, cmd, query)
 	} else {
 		project, err = shared.ResolveProjectTargetForExecution(ctx, cmd, svc, query)
 	}

@@ -11,6 +11,32 @@ import (
 	"github.com/yumauri/fbrcm/core/firebase"
 )
 
+func TestFirebaseClientContextLifetime(t *testing.T) {
+	serviceCtx, stopService := context.WithCancel(t.Context())
+	defer stopService()
+	svc, err := NewService(serviceCtx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	requestCtx, stopRequest := context.WithCancel(t.Context())
+	defer stopRequest()
+	clientCtx := svc.firebaseClientContext(requestCtx)
+	var unspecified context.Context
+	fallback := svc.firebaseClientContext(unspecified)
+
+	stopService()
+	if !errors.Is(fallback.Err(), context.Canceled) {
+		t.Fatalf("missing request context should inherit service cancellation, got %v", fallback.Err())
+	}
+	if err := clientCtx.Err(); err != nil {
+		t.Fatalf("service cancellation affected an independent request: %v", err)
+	}
+	stopRequest()
+	if !errors.Is(clientCtx.Err(), context.Canceled) {
+		t.Fatalf("client did not inherit request cancellation: %v", clientCtx.Err())
+	}
+}
+
 func TestWithDirectFirebaseService(t *testing.T) {
 	service := firebase.NewServiceWithHTTPClient(nil)
 	ctx := WithExecutionPolicy(context.Background(), StatelessExecutionPolicy())

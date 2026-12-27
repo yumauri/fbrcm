@@ -338,7 +338,7 @@ func TestCancellationAndTransportErrorsDoNotLeak(t *testing.T) {
 	for _, err := range []error{context.Canceled, fmt.Errorf("secret-value"), &timeoutError{}} {
 		client := NewClient(&http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) { return nil, err })}, source)
 		_, got := client.Resolve(context.Background())
-		if err == context.Canceled {
+		if errors.Is(err, context.Canceled) {
 			if !errors.Is(got, context.Canceled) {
 				t.Fatal(got)
 			}
@@ -348,7 +348,7 @@ func TestCancellationAndTransportErrorsDoNotLeak(t *testing.T) {
 			t.Fatal(got)
 		}
 		kind := "unavailable"
-		if _, ok := err.(*timeoutError); ok {
+		if _, ok := errors.AsType[*timeoutError](err); ok {
 			kind = "timeout"
 		}
 		_ = requireKind(t, got, kind)

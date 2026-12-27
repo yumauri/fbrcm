@@ -50,8 +50,8 @@ func VisibleProjectSelection(cmd invocation.Call, projects []core.Project, rawFi
 	return visible, nil
 }
 
-func visibleProjectArguments(cmd invocation.Call, projects []core.Project, query string, aliases map[string]string) ([]core.Project, error) {
-	ctx, err := projectSelectionVisibilityContext(CommandContext(cmd))
+func visibleProjectArguments(ctx context.Context, projects []core.Project, query string, aliases map[string]string) ([]core.Project, error) {
+	ctx, err := projectSelectionVisibilityContext(ctx)
 	if err != nil {
 		return nil, err
 	}

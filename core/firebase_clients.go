@@ -1,6 +1,7 @@
 package core
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -10,6 +11,11 @@ import (
 	"github.com/yumauri/fbrcm/core/firebase"
 	rctarget "github.com/yumauri/fbrcm/core/rc/target"
 )
+
+// Explicit request contexts take precedence over the service lifetime.
+func (s *Core) firebaseClientContext(ctx context.Context) context.Context {
+	return s.WithFirebaseRequestController(cmp.Or(ctx, s.ctx))
+}
 
 func (s *Core) firebaseServiceForProject(ctx context.Context, projectID string) (*firebase.Service, error) {
 	target, err := rctarget.Parse(projectID)
@@ -45,11 +51,7 @@ func (s *Core) firebaseServiceForAuth(ctx context.Context, authID string) (*fire
 	}
 	s.firebaseMu.Unlock()
 
-	serviceCtx := s.ctx
-	if ctx != nil {
-		serviceCtx = ctx
-	}
-	serviceCtx = s.WithFirebaseRequestController(serviceCtx)
+	serviceCtx := s.firebaseClientContext(ctx)
 
 	result, err, _ := s.firebaseInit.Do(clientKey, func() (any, error) {
 		s.firebaseMu.Lock()

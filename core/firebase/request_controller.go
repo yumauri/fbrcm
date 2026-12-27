@@ -213,9 +213,7 @@ type requestControllerContextKey struct{}
 // WithRequestController binds one shared controller to clients created with
 // the returned context.
 func WithRequestController(ctx context.Context, controller *RequestController) context.Context {
-	if ctx == nil {
-		ctx = context.Background()
-	}
+	ctx = contextOrBackground(ctx)
 	if controller == nil {
 		controller = defaultRequestController
 	}
@@ -232,3 +230,10 @@ func requestControllerFromContext(ctx context.Context) *RequestController {
 }
 
 var defaultRequestController = NewRequestController(DefaultRequestPolicy())
+
+func contextOrBackground(ctx context.Context) context.Context {
+	if ctx == nil {
+		return context.Background()
+	}
+	return ctx
+}

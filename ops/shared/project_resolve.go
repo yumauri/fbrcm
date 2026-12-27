@@ -98,7 +98,7 @@ func ResolveProjectNumberForExecution(ctx context.Context, cmd invocation.Call, 
 	if err != nil {
 		return core.Project{}, err
 	}
-	return resolveProjectNumber(cmd, projects, projectNumber)
+	return resolveProjectNumber(ctx, cmd, projects, projectNumber)
 }
 
 // ResolveCachedProjectNumber maps an App ID's embedded project number using
@@ -109,11 +109,11 @@ func ResolveCachedProjectNumber(cmd invocation.Call, projectNumber string) (core
 	if err != nil {
 		return core.Project{}, err
 	}
-	return resolveProjectNumber(cmd, projects, projectNumber)
+	return resolveProjectNumber(CommandContext(cmd), cmd, projects, projectNumber)
 }
 
-func resolveProjectNumber(cmd invocation.Call, projects []core.Project, projectNumber string) (core.Project, error) {
-	ctx, err := projectSelectionVisibilityContext(CommandContext(cmd))
+func resolveProjectNumber(ctx context.Context, cmd invocation.Call, projects []core.Project, projectNumber string) (core.Project, error) {
+	ctx, err := projectSelectionVisibilityContext(ctx)
 	if err != nil {
 		return core.Project{}, err
 	}
@@ -380,7 +380,7 @@ func ResolveProjectArg(ctx context.Context, cmd invocation.Call, svc *core.Core,
 	if err != nil {
 		return core.Project{}, err
 	}
-	return resolveProjectArg(cmd, projects, query)
+	return resolveProjectArg(ctx, cmd, projects, query)
 }
 
 // ResolveCachedProjectArg resolves a project using only the local projects
@@ -391,7 +391,7 @@ func ResolveCachedProjectArg(cmd invocation.Call, query string) (core.Project, e
 	if err != nil {
 		return core.Project{}, err
 	}
-	return resolveProjectArg(cmd, projects, query)
+	return resolveProjectArg(CommandContext(cmd), cmd, projects, query)
 }
 
 // ResolveProjectTargetArg resolves the project portion of a client/server
@@ -402,26 +402,26 @@ func ResolveProjectTargetArg(ctx context.Context, cmd invocation.Call, svc *core
 	if err != nil {
 		return core.Project{}, err
 	}
-	return resolveProjectTargetArg(cmd, projects, query)
+	return resolveProjectTargetArg(ctx, cmd, projects, query)
 }
 
 // ResolveCachedProjectTargetArg is the cache-only counterpart of
 // ResolveProjectTargetArg.
-func ResolveCachedProjectTargetArg(cmd invocation.Call, query string) (core.Project, error) {
+func ResolveCachedProjectTargetArg(ctx context.Context, cmd invocation.Call, query string) (core.Project, error) {
 	progress.Start("Resolving project…")
 	projects, err := config.LoadProjects()
 	if err != nil {
 		return core.Project{}, err
 	}
-	return resolveProjectTargetArg(cmd, projects, query)
+	return resolveProjectTargetArg(ctx, cmd, projects, query)
 }
 
-func resolveProjectTargetArg(cmd invocation.Call, projects []core.Project, query string) (core.Project, error) {
+func resolveProjectTargetArg(ctx context.Context, cmd invocation.Call, projects []core.Project, query string) (core.Project, error) {
 	target, explicit, err := rctarget.ParsePositionalSelector(query)
 	if err != nil {
 		return core.Project{}, err
 	}
-	project, err := resolveProjectArg(cmd, projects, target.ProjectID)
+	project, err := resolveProjectArg(ctx, cmd, projects, target.ProjectID)
 	if err != nil {
 		return core.Project{}, err
 	}
@@ -432,16 +432,16 @@ func resolveProjectTargetArg(cmd invocation.Call, projects []core.Project, query
 	return project, nil
 }
 
-func resolveProjectArg(cmd invocation.Call, projects []core.Project, query string) (core.Project, error) {
+func resolveProjectArg(ctx context.Context, cmd invocation.Call, projects []core.Project, query string) (core.Project, error) {
 	aliases, err := config.LoadProjectAliases()
 	if err != nil {
 		return core.Project{}, err
 	}
-	return resolveProjectArgWithAliases(cmd, projects, query, aliases)
+	return resolveProjectArgWithAliases(ctx, cmd, projects, query, aliases)
 }
 
-func resolveProjectArgWithAliases(cmd invocation.Call, projects []core.Project, query string, aliases map[string]string) (core.Project, error) {
-	projects, err := visibleProjectArguments(cmd, projects, query, aliases)
+func resolveProjectArgWithAliases(ctx context.Context, cmd invocation.Call, projects []core.Project, query string, aliases map[string]string) (core.Project, error) {
+	projects, err := visibleProjectArguments(ctx, projects, query, aliases)
 	if err != nil {
 		return core.Project{}, err
 	}

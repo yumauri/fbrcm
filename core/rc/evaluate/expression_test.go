@@ -1,6 +1,7 @@
 package evaluate
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -142,7 +143,7 @@ func TestAudienceMembershipUsesIndividualFactsAndShortCircuits(t *testing.T) {
 func TestResolverErrorsPropagate(t *testing.T) {
 	want := fmt.Errorf("cancelled prompt")
 	_, err := Evaluate(`app.id == 'x'`, &Context{Resolve: func(Need) (Fact, error) { return Fact{}, want }})
-	if err != want {
+	if !errors.Is(err, want) {
 		t.Fatalf("got %v, want resolver error", err)
 	}
 }

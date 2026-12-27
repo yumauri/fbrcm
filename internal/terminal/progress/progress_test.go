@@ -2,6 +2,7 @@ package progress
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"os"
 	"strings"
@@ -114,7 +115,7 @@ func TestStopWriterPreservesTerminalFileCapabilities(t *testing.T) {
 	if terminalFile.Fd() != os.Stderr.Fd() {
 		t.Fatalf("wrapped fd = %d, want stderr fd %d", terminalFile.Fd(), os.Stderr.Fd())
 	}
-	if _, err := terminalFile.Read(nil); err != nil && err != io.EOF {
+	if _, err := terminalFile.Read(nil); err != nil && !errors.Is(err, io.EOF) {
 		t.Fatalf("wrapped stderr read = %v", err)
 	}
 	if err := terminalFile.Close(); err != nil {

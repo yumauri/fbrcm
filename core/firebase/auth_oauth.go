@@ -266,7 +266,7 @@ func authorizeDesktopClient(ctx context.Context, oauthCfg *oauth2.Config, forceC
 		return nil, err
 	}
 	defer func() {
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 		defer cancel()
 		_ = srv.Shutdown(shutdownCtx)
 	}()

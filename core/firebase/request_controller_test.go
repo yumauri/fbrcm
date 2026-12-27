@@ -20,11 +20,11 @@ func TestRequestControllerPacesSharedRequests(t *testing.T) {
 		t.Fatal(err)
 	}
 	req.Header.Set("X-Goog-User-Project", "test-quota-project")
-	if _, err := transport.RoundTrip(req); err != nil {
+	if err := roundTripAndClose(transport, req); err != nil {
 		t.Fatal(err)
 	}
 	started := time.Now()
-	if _, err := transport.RoundTrip(req); err != nil {
+	if err := roundTripAndClose(transport, req); err != nil {
 		t.Fatal(err)
 	}
 	if elapsed := time.Since(started); elapsed < 40*time.Millisecond {
@@ -39,7 +39,7 @@ func TestRequestControllerCooldownIsSharedAcrossTransports(t *testing.T) {
 		t.Fatal(err)
 	}
 	req.Header.Set("X-Goog-User-Project", "test-quota-project")
-	controller.recordRateLimit(requestScheduleKey(req), requestControllerResponse(req, http.StatusTooManyRequests))
+	controller.recordRateLimit(requestScheduleKey(req), &http.Response{StatusCode: http.StatusTooManyRequests})
 	started := time.Now()
 
 	var wg sync.WaitGroup
@@ -50,7 +50,7 @@ func TestRequestControllerCooldownIsSharedAcrossTransports(t *testing.T) {
 			return requestControllerResponse(req, http.StatusOK), nil
 		}), controller)
 		wg.Go(func() {
-			if _, err := transport.RoundTrip(req); err != nil {
+			if err := roundTripAndClose(transport, req); err != nil {
 				t.Errorf("RoundTrip = %v", err)
 			}
 		})
@@ -99,7 +99,7 @@ func TestRequestControllerCooldownHonorsContextCancellation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	controller.recordRateLimit(requestScheduleKey(req), requestControllerResponse(req, http.StatusTooManyRequests))
+	controller.recordRateLimit(requestScheduleKey(req), &http.Response{StatusCode: http.StatusTooManyRequests})
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if err := controller.wait(ctx, requestScheduleKey(req)); err == nil {

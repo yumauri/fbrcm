@@ -188,6 +188,7 @@ func RunRemotePublishLoop(ctx context.Context, cmd invocation.Call, svc *core.Co
 		return runRemotePlanLoop(ctx, cmd, svc, projects, defaultScope, operation, path, plan)
 	}
 	totals := RemoteMutationTotals{DefaultScope: defaultScope, ResolvedTargets: len(projects)}
+	warnings := machine.FromContext(cmd.Context()) //nolint:contextcheck // The command collects warnings across all target contexts.
 	if len(projects) > 1 && !firebase.IsDryRun(ctx) {
 		jsonOut, _ := cmd.Flags().GetBool("json")
 		message := "Warning: Remote Config is published independently for each project. Some projects may succeed while others fail."
@@ -199,7 +200,7 @@ func RunRemotePublishLoop(ctx context.Context, cmd invocation.Call, svc *core.Co
 		if !jsonOut {
 			_, _ = fmt.Fprintln(cmd.ErrOrStderr(), message)
 		}
-		machine.FromContext(cmd.Context()).AddWarning(machine.Warning{Code: "publication.non_atomic", Message: "Remote Config is published independently for each target; successful publications are not rolled back when another target fails.", Details: struct {
+		warnings.AddWarning(machine.Warning{Code: "publication.non_atomic", Message: "Remote Config is published independently for each target; successful publications are not rolled back when another target fails.", Details: struct {
 			TargetCount int `json:"target_count"`
 		}{TargetCount: len(projects)}, Remediation: remediation})
 	}
@@ -257,7 +258,7 @@ func RunRemotePublishLoop(ctx context.Context, cmd invocation.Call, svc *core.Co
 		case err != nil:
 			if _, ok := errors.AsType[*core.RemoteConfigPublishedHookError](err); ok {
 				result.Status, result.Published, result.Err = RemoteMutationPublishedHookFailed, true, err
-				machine.FromContext(cmd.Context()).AddWarning(machine.Warning{Code: "publication.post_publish_hook_failed", Message: "Firebase accepted the publication, but a post_publish hook failed.", Target: project.ProjectID, Details: struct {
+				warnings.AddWarning(machine.Warning{Code: "publication.post_publish_hook_failed", Message: "Firebase accepted the publication, but a post_publish hook failed.", Target: project.ProjectID, Details: struct {
 					Stage string `json:"stage"`
 				}{Stage: "post_publish_hook"}, Remediation: []machine.Remediation{{Description: "inspect hook trust and status without republishing", Strategy: machine.RemediationRunCommand, Argv: []string{"hooks", "status"}}}})
 				totals.ModifiedProjects++
@@ -265,7 +266,7 @@ func RunRemotePublishLoop(ctx context.Context, cmd invocation.Call, svc *core.Co
 			} else if _, ok := errors.AsType[*core.RemoteConfigPublishedCacheError](err); ok {
 				result.Status, result.Published, result.Err = RemoteMutationPublishedCacheFailed, true, err
 				selector, _ := rctarget.ExactFilter(project.ProjectID)
-				machine.FromContext(cmd.Context()).AddWarning(machine.Warning{Code: "publication.cache_stale", Message: "Firebase accepted the publication, but the local cache update failed.", Target: project.ProjectID, Details: struct {
+				warnings.AddWarning(machine.Warning{Code: "publication.cache_stale", Message: "Firebase accepted the publication, but the local cache update failed.", Target: project.ProjectID, Details: struct {
 					Stage string `json:"stage"`
 				}{Stage: "cache"}, Remediation: []machine.Remediation{{Description: "refresh the successfully published target instead of retrying the mutation", Strategy: machine.RemediationRunCommand, Argv: []string{"get", "--update", "--project", selector}}}})
 				totals.ModifiedProjects++

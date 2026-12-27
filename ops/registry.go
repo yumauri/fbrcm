@@ -133,18 +133,18 @@ func newRequest(ctx context.Context, id string, execution Execution) *request {
 }
 
 func Failure(ctx context.Context, id, version string, stateless bool, err error) contract.Envelope {
-	return contract.BuildEnvelope(newRequest(ctx, id, Execution{Stateless: stateless}), version, nil, err)
+	return contract.BuildEnvelope(newRequest(ctx, id, Execution{Stateless: stateless}), version, nil, err) //nolint:contextcheck // newRequest binds ctx to the invocation.
 }
 
 // Execute invokes the shared operation directly. Callers serialize operations
 // while process-scoped profile/cache configuration remains in use.
 func (r *Registry) Execute(ctx context.Context, c contract.Capability, input Input, execution Execution) contract.Envelope {
 	call := newRequest(ctx, c.ID, execution)
-	err := r.run(call, c, input, execution)
+	err := r.run(call, c, input, execution) //nolint:contextcheck // The request carries ctx and the invocation policy.
 	if err == nil {
 		err = call.ctx.Err()
 	}
-	return contract.BuildEnvelope(call, execution.Version, call.out.Bytes(), err)
+	return contract.BuildEnvelope(call, execution.Version, call.out.Bytes(), err) //nolint:contextcheck // Read the final invocation context including collected warnings.
 }
 
 func (r *Registry) run(call *request, c contract.Capability, input Input, execution Execution) error {

@@ -49,14 +49,14 @@ func TestProjectSelectionReadsVisibilityOnce(t *testing.T) {
 	}{
 		{"bulk exact", func() error { _, err := VisibleProjectSelection(cmd, projects, []string{"=beta", "=beta"}); return err }, false},
 		{"bulk hidden", func() error { _, err := VisibleProjectSelection(cmd, projects, []string{"=alpha"}); return err }, true},
-		{"positional ID", func() error { _, err := visibleProjectArguments(cmd, projects, "beta", nil); return err }, false},
+		{"positional ID", func() error { _, err := visibleProjectArguments(ctx, projects, "beta", nil); return err }, false},
 		{"positional alias", func() error {
-			_, err := visibleProjectArguments(cmd, projects, "prod", map[string]string{"prod": "beta"})
+			_, err := visibleProjectArguments(ctx, projects, "prod", map[string]string{"prod": "beta"})
 			return err
 		}, false},
-		{"positional hidden", func() error { _, err := visibleProjectArguments(cmd, projects, "alpha", nil); return err }, true},
-		{"project number", func() error { _, err := resolveProjectNumber(cmd, projects, "200"); return err }, false},
-		{"hidden project number", func() error { _, err := resolveProjectNumber(cmd, projects, "100"); return err }, true},
+		{"positional hidden", func() error { _, err := visibleProjectArguments(ctx, projects, "alpha", nil); return err }, true},
+		{"project number", func() error { _, err := resolveProjectNumber(CommandContext(cmd), cmd, projects, "200"); return err }, false},
+		{"hidden project number", func() error { _, err := resolveProjectNumber(CommandContext(cmd), cmd, projects, "100"); return err }, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			logs.Reset()
@@ -92,17 +92,17 @@ func TestProjectVisibilityResolutionAndExactPrecedence(t *testing.T) {
 	cmd.SetContext(context.Background())
 	aliases := map[string]string{"prod": "alpha", "beta": "alpha"}
 	for _, query := range []string{"alpha", "prod", "=alpha"} {
-		_, err := resolveProjectArgWithAliases(cmd, projects, query, aliases)
+		_, err := resolveProjectArgWithAliases(CommandContext(cmd), cmd, projects, query, aliases)
 		if _, ok := errors.AsType[*core.ProjectHiddenError](err); !ok {
 			t.Errorf("query %q error = %v, want project.hidden", query, err)
 		}
 	}
 	// Exact physical ID still takes precedence over an alias or hidden name.
-	project, err := resolveProjectArgWithAliases(cmd, projects, "beta", aliases)
+	project, err := resolveProjectArgWithAliases(CommandContext(cmd), cmd, projects, "beta", aliases)
 	if err != nil || project.ProjectID != "beta" {
 		t.Fatalf("exact ID = %#v, %v", project, err)
 	}
-	_, err = resolveProjectNumber(cmd, projects, "100")
+	_, err = resolveProjectNumber(CommandContext(cmd), cmd, projects, "100")
 	var hidden *core.ProjectHiddenError
 	if !errors.As(err, &hidden) {
 		t.Fatalf("App ID project number bypassed policy: %v", err)
@@ -117,7 +117,7 @@ func TestProjectVisibilityResolutionAndExactPrecedence(t *testing.T) {
 	if err := config.SaveProjects(projects, time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	_, err = ResolveCachedProjectTargetArg(cmd, "server@alpha")
+	_, err = ResolveCachedProjectTargetArg(CommandContext(cmd), cmd, "server@alpha")
 	if !errors.As(err, &hidden) {
 		t.Fatalf("cached target bypassed policy: %v", err)
 	}
@@ -125,8 +125,17 @@ func TestProjectVisibilityResolutionAndExactPrecedence(t *testing.T) {
 	if !errors.As(err, &hidden) {
 		t.Fatalf("cached App ID bypassed policy: %v", err)
 	}
-	cmd.SetContext(core.WithHiddenProjects(context.Background(), true))
-	project, err = resolveProjectArgWithAliases(cmd, projects, "prod", aliases)
+	// Execution may carry a derived visibility policy without mutating the command.
+	ctx := core.WithHiddenProjects(cmd.Context(), true)
+	project, err = ResolveCachedProjectTargetArg(ctx, cmd, "server@alpha")
+	if err != nil || project.ProjectID != "server@alpha" {
+		t.Fatalf("cached target override = %#v, %v", project, err)
+	}
+	project, err = resolveProjectNumber(ctx, cmd, projects, "100")
+	if err != nil || project.ProjectID != "alpha" {
+		t.Fatalf("project number override = %#v, %v", project, err)
+	}
+	project, err = resolveProjectArgWithAliases(ctx, cmd, projects, "prod", aliases)
 	if err != nil || project.ProjectID != "alpha" {
 		t.Fatalf("override = %#v, %v", project, err)
 	}
