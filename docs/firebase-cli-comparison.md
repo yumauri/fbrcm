@@ -12,10 +12,11 @@ publish Firebase Remote Config. They are optimized for different workflows:
   many projects and both client and server templates. Repository hooks can
   enforce policy across every fbrcm publication path.
 
-This comparison covers fbrcm 1.1.1 and the terminal commands in
-[`firebase-tools` 15.36.0](https://github.com/firebase/firebase-tools/releases/tag/v15.36.0)
-as of November 13, 2026. Firebase CLI behavior is based on the
-[published npm package](https://registry.npmjs.org/firebase-tools/15.36.0),
+This comparison covers [fbrcm 1.1.1](https://github.com/yumauri/fbrcm/tree/v1.1.1)
+and the terminal commands in
+[`firebase-tools` 16.0.1](https://github.com/firebase/firebase-tools/releases/tag/v16.0.1).
+Firebase CLI behavior is based on the
+[published npm package](https://registry.npmjs.org/firebase-tools/16.0.1),
 with links to version-tagged source below. The
 [Firebase CLI reference](https://firebase.google.com/docs/cli) covers setup and
 general usage.
@@ -24,7 +25,7 @@ The package also includes Firebase MCP tools for getting a client template,
 publishing a complete template, and rolling back a version. Those agent-facing
 tools are separate from the terminal commands compared below; they do not
 provide dedicated parameter-editing, diff, draft, or server-template workflows.
-See the [15.36.0 Remote Config MCP tools](https://github.com/firebase/firebase-tools/tree/v15.36.0/src/mcp/tools/remoteconfig).
+See the [16.0.1 Remote Config MCP tools](https://github.com/firebase/firebase-tools/tree/v16.0.1/src/mcp/tools/remoteconfig).
 
 ## Which tool should I use?
 
@@ -100,7 +101,7 @@ approaches the same concern differently.
 | Machine-readable JSON | ✅ | ✅ | Firebase CLI has a global `--json`; fbrcm defines stable output contracts per operation. |
 | Cache and offline inspection | ❌ | ✅ | fbrcm keeps project, template, and immutable version snapshots for offline work. |
 | Credential health and permission diagnostics | ⚠️ | ✅ | `fbrcm doctor` checks identities, storage, connectivity, APIs, and Remote Config read/update permissions. |
-| Multiple local authentication identities | ✅ | ✅ | Firebase CLI selects accounts globally; fbrcm binds cached projects to identities inside isolated profiles. |
+| Multiple local authentication identities | ✅ | ✅ | Firebase CLI sets a global or project-directory default with [`login:use`](https://github.com/firebase/firebase-tools/blob/v16.0.1/src/commands/login-use.ts). fbrcm binds cached projects to identities inside isolated profiles. |
 | Repository project aliases | ✅ | ✅ | fbrcm reads Firebase CLI aliases from `.firebaserc`, merges native `.fbrcm.toml` aliases with conflict detection, supports explicit import, and composes aliases with client/server template targets. |
 | Repository-local configuration | ✅ | ✅ | Firebase CLI uses `firebase.json` and `.firebaserc`; fbrcm discovers the nearest `.fbrcm.toml` and deeply overlays it on user-wide `config.toml`. |
 | Pre- and post-publication hooks | ✅ | ✅ | Firebase CLI defines `predeploy` and `postdeploy` hooks for deployable resources in `firebase.json`. fbrcm defines Remote Config `pre_publish` and `post_publish` hooks, supplies current/candidate/context JSON files, and requires explicit trust for repository hooks. |
@@ -148,13 +149,14 @@ Firebase CLI's experiment and rollout `--filter` accepts a full resource-name
 filter. fbrcm filters experiment display names locally and otherwise uses its
 shared project and parameter filtering conventions.
 
-Firebase CLI's [`remoteconfig:get`](https://github.com/firebase/firebase-tools/blob/v15.36.0/src/commands/remoteconfig-get.ts)
-prints a summary table by default. `--output FILE` writes the template without
-its `version` metadata, while `--json` returns the complete template inside the
-command result envelope. SDK configuration has its own
-[`--out FILE` option](https://github.com/firebase/firebase-tools/blob/v15.36.0/src/commands/apps-sdkconfig.ts).
+Firebase CLI's [`remoteconfig:get`](https://github.com/firebase/firebase-tools/blob/v16.0.1/src/commands/remoteconfig-get.ts)
+summarizes condition names, parameter keys, parameter group names, and version
+metadata by default. `--output FILE` writes the template without its `version`
+metadata. `--json` returns the complete template inside the command result
+envelope. SDK configuration has its own
+[`--out FILE` option](https://github.com/firebase/firebase-tools/blob/v16.0.1/src/commands/apps-sdkconfig.ts).
 
-The [`remoteconfig:versions:list` implementation](https://github.com/firebase/firebase-tools/blob/v15.36.0/src/remoteconfig/versionslist.ts)
+The [`remoteconfig:versions:list` implementation](https://github.com/firebase/firebase-tools/blob/v16.0.1/src/remoteconfig/versionslist.ts)
 makes a single request even with `--limit 0`, which sends `pageSize=0`. To
 traverse every page automatically, use `fbrcm versions list PROJECT --all`.
 
@@ -271,8 +273,8 @@ Firebase CLI's Remote Config release fetches the current ETag immediately before
 publishing the complete local template. It does not compare that template with
 the remote state from which it was originally edited; `--force` sends
 `If-Match: *`. See the
-[release step](https://github.com/firebase/firebase-tools/blob/v15.36.0/src/deploy/remoteconfig/release.ts)
-and [publication request](https://github.com/firebase/firebase-tools/blob/v15.36.0/src/deploy/remoteconfig/functions.ts).
+[release step](https://github.com/firebase/firebase-tools/blob/v16.0.1/src/deploy/remoteconfig/release.ts)
+and [publication request](https://github.com/firebase/firebase-tools/blob/v16.0.1/src/deploy/remoteconfig/functions.ts).
 
 fbrcm keeps local drafts and historical snapshots and ties publication to the
 state used to prepare the reviewed candidate. Immediate fbrcm writes refuse to
@@ -286,8 +288,8 @@ predeploy hooks, parses the configured template, fetches an ETag, and checks tha
 the ETag is nonempty and `conditions`, if present, is an array. It skips
 publication and postdeploy hooks. It does not submit the candidate to Firebase
 with `validate_only=true` or display a structured template diff. See the
-[deployment orchestration](https://github.com/firebase/firebase-tools/blob/v15.36.0/src/deploy/index.ts)
-and [Remote Config preparation](https://github.com/firebase/firebase-tools/blob/v15.36.0/src/deploy/remoteconfig/prepare.ts).
+[deployment orchestration](https://github.com/firebase/firebase-tools/blob/v16.0.1/src/deploy/index.ts)
+and [Remote Config preparation](https://github.com/firebase/firebase-tools/blob/v16.0.1/src/deploy/remoteconfig/prepare.ts).
 
 fbrcm dry runs prepare the selected change, show its diff, and run applicable
 publication validation and pre-publication hooks without publishing it.
