@@ -35,6 +35,10 @@ run = "go test -count=1 ./..."
 description = "Test Unix installer checksum verification"
 run = "go test -count=1 -run '^TestUnixInstaller' ."
 
+[tasks."test:install:windows"]
+description = "Test Windows installation, upgrades, checksums and PATH updates"
+run = "powershell.exe -NoProfile -NonInteractive -File scripts/test-install.ps1"
+
 [tasks."test:release-tag"]
 description = "Test release tag syntax and branch ancestry checks"
 run = "bash scripts/test-release-tag.sh"
@@ -88,7 +92,7 @@ description = "Test and build the documentation site"
 depends = ["test:docs"]
 tools = { node = "{{ vars.docs_node }}" }
 dir = "docs"
-run = "npm run build"
+run = ["npm run build", "node -e \"if (!require('node:fs').statSync('.vitepress/dist/THIRD_PARTY_NOTICES.txt').size) throw Error('Empty documentation notices')\""]
 
 [tasks."docs:dev"]
 description = "Start the local documentation preview server"

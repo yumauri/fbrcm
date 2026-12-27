@@ -357,7 +357,7 @@ go test ./...
 ### Development checks
 
 With [Mise](https://mise.jdx.dev/) installed, review and trust `mise.toml`,
-then run the same checks as CI from the repository root.
+then run the Go checks from the repository root.
 
 ```sh
 mise install
@@ -376,6 +376,11 @@ with test OAuth credentials. It checks for plaintext credentials and verifies
 that the archives include third-party notices. Release tags must be
 `v`-prefixed semantic versions on commits reachable from `main`. The release
 workflow also requires a released machine contract.
+
+Pushes and pull requests also run `mise run docs:build` and
+`mise run test:install:windows` in separate CI jobs. The Windows test uses
+local release fixtures. Run it in a disposable Windows account because the
+installer temporarily changes the user PATH. The test restores it on exit.
 
 ### Documentation site
 
