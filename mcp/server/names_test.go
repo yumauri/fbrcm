@@ -3,13 +3,13 @@ package mcpserver_test
 import (
 	"context"
 	"encoding/json"
-	"reflect"
 	"regexp"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/yumauri/fbrcm/core"
+	"github.com/yumauri/fbrcm/internal/mcptest"
 	"github.com/yumauri/fbrcm/mcp/server"
 	"github.com/yumauri/fbrcm/ops/contract"
 )
@@ -129,16 +129,7 @@ func TestRenamedToolsDispatchOriginalOperationsAndPreserveEnvelopeIDs(t *testing
 				if envelope.Command != id || envelope.RequestedCommand != id || envelope.Schema != "urn:fbrcm:schema:cli:"+contract.Version+":command:"+id+":response" {
 					t.Fatalf("original contract identity changed: %s", raw)
 				}
-				if len(res.Content) != 1 {
-					t.Fatalf("expected one JSON text content block: %v", res.Content)
-				}
-				var textEnvelope any
-				if err := json.Unmarshal([]byte(res.Content[0].(*mcp.TextContent).Text), &textEnvelope); err != nil {
-					t.Fatal(err)
-				}
-				if !reflect.DeepEqual(textEnvelope, res.StructuredContent) {
-					t.Fatal("text content differs from the structured envelope")
-				}
+				mcptest.CheckResult(t, res)
 			}
 			if res, err := cs.CallTool(t.Context(), &mcp.CallToolParams{Name: id, Arguments: json.RawMessage(test.input)}); err == nil {
 				t.Fatalf("old name %q should be unknown, got %v", id, res)

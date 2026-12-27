@@ -1,4 +1,97 @@
 [tools]
-go = "1.27.3"
-golangci-lint = "2.15.0"
-goreleaser = "2.20.0"
+go = "1.27.5"
+golangci-lint = "2.16.0"
+goreleaser = "2.20.7"
+
+[vars]
+docs_node = "26.15.1"
+
+[tasks.fmt]
+description = "Format Go files in both modules in place"
+run = ["golangci-lint fmt ./...", "cd e2e && golangci-lint fmt ./..."]
+
+[tasks.lint]
+description = "Run golangci-lint on both Go modules"
+run = ["golangci-lint run", "cd e2e && golangci-lint run"]
+
+[tasks.vet]
+description = "Run go vet on both Go modules"
+run = ["go vet ./...", "cd e2e && go vet ./..."]
+
+[tasks.tidy]
+description = "Check both modules without writing dependency files"
+run = ["go mod tidy -diff", "cd e2e && go mod tidy -diff"]
+
+[tasks.test]
+description = "Run main module tests with race detection"
+run = "go test -race -count=1 ./..."
+
+[tasks."test:e2e"]
+description = "Replay end-to-end CLI tests without contacting Firebase"
+dir = "e2e"
+run = "go test -count=1 ./..."
+
+[tasks."test:install"]
+description = "Test Unix installer checksum verification"
+run = "go test -count=1 -run '^TestUnixInstaller' ."
+
+[tasks."test:release-tag"]
+description = "Test release tag syntax and branch ancestry checks"
+run = "bash scripts/test-release-tag.sh"
+
+[tasks.build]
+description = "Build the local fbrcm binary"
+run = "go build -trimpath -o fbrcm ."
+
+[tasks."schema:generate"]
+description = "Regenerate CLI schemas, contract lock and golden files"
+run = "go run ./cmd/schemagen"
+
+[tasks."schema:check"]
+description = "Check for stale CLI schemas and golden files without writing changes"
+run = "go test -count=1 -run '^TestGeneratedContractCurrent$' ./cmd/schemagen"
+
+[tasks."notices:check"]
+description = "Verify third-party notices against release dependencies"
+run = "bash scripts/release.sh notices"
+
+[tasks."release:check"]
+description = "Validate the GoReleaser configuration"
+run = "goreleaser check"
+
+[tasks."release:snapshot"]
+description = "Replace dist/ with test release archives without publishing"
+depends = ["release:check"]
+run = "bash scripts/release.sh snapshot"
+
+[tasks."release:preflight"]
+description = "Build and scan the binary with release OAuth credentials"
+run = "bash scripts/release.sh preflight"
+
+[tasks."release:publish"]
+description = "Publish the GitHub release and update Homebrew and Scoop"
+run = "bash scripts/release.sh publish"
+
+[tasks.check]
+description = "Verify both Go modules, generated files and release configuration"
+depends = ["tidy", "lint", "vet", "test", "test:e2e", "test:release-tag", "release:check"]
+run = ["go build ./...", "mise run notices:check"]
+
+[tasks."test:docs"]
+description = "Install dependencies and test the documentation tooling"
+tools = { node = "{{ vars.docs_node }}" }
+dir = "docs"
+run = ["npm ci", "npm test"]
+
+[tasks."docs:build"]
+description = "Test and build the documentation site"
+depends = ["test:docs"]
+tools = { node = "{{ vars.docs_node }}" }
+dir = "docs"
+run = "npm run build"
+
+[tasks."docs:dev"]
+description = "Start the local documentation preview server"
+tools = { node = "{{ vars.docs_node }}" }
+dir = "docs"
+run = ["npm ci", "npm run dev"]

@@ -3,7 +3,6 @@ package app
 import (
 	"encoding/json"
 	"maps"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -11,6 +10,7 @@ import (
 	jsonschema "github.com/santhosh-tekuri/jsonschema/v6"
 
 	"github.com/yumauri/fbrcm/core/firebase"
+	"github.com/yumauri/fbrcm/internal/mcptest"
 	"github.com/yumauri/fbrcm/ops/contract"
 )
 
@@ -93,18 +93,8 @@ func TestMCPExplainContract(t *testing.T) {
 			if err != nil || res.NeedsInput() || res.IsError != (test.exit != 0) {
 				t.Fatalf("unexpected MCP result: %v %v", res, err)
 			}
-			if len(res.Content) != 1 {
-				t.Fatalf("expected one JSON content block: %v", res.Content)
-			}
-			raw := []byte(res.Content[0].(*mcp.TextContent).Text)
-			var document any
-			if err := json.Unmarshal(raw, &document); err != nil {
-				t.Fatal(err)
-			}
-			if !reflect.DeepEqual(document, res.StructuredContent) {
-				t.Fatal("text and structured result differ")
-			}
-			if err := schema.Validate(document); err != nil {
+			raw := mcptest.CheckResult(t, res)
+			if err := schema.Validate(res.StructuredContent); err != nil {
 				t.Fatalf("result violates advertised MCP schema: %v\n%s", err, raw)
 			}
 			var envelope contract.Envelope

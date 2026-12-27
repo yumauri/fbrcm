@@ -4,9 +4,8 @@ project_name: fbrcm
 
 before:
   hooks:
-    - go mod tidy
     - go run ./cmd/genoauthclient
-    - go run ./cmd/gennotices -tags fbrcm_google_auth
+    - go run ./cmd/gennotices -tags fbrcm_google_auth -check
     - mkdir -p completions
     - sh -c 'go run . completion bash > completions/fbrcm.bash'
     - sh -c 'go run . completion zsh > completions/fbrcm.zsh'
@@ -23,6 +22,7 @@ builds:
       - amd64
       - arm64
     main: ./
+    flags: [-trimpath]
     tags:
       - fbrcm_google_auth
     ldflags:

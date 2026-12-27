@@ -1,6 +1,6 @@
 module github.com/yumauri/fbrcm/e2e
 
-go 1.27.3
+go 1.27.5
 
 tool github.com/SpectoLabs/hoverfly/core/cmd/hoverfly
 
@@ -11,7 +11,7 @@ require (
 	github.com/SpectoLabs/goproxy v0.0.0-20240717215706-55e01f38b2c9 // indirect
 	github.com/SpectoLabs/goproxy/ext v0.0.0-20240717215706-55e01f38b2c9 // indirect
 	github.com/SpectoLabs/goxml2json v0.0.0-20240121223617-8e03292c14ea // indirect
-	github.com/SpectoLabs/hoverfly v1.12.17 // indirect
+	github.com/SpectoLabs/hoverfly v1.12.18 // indirect
 	github.com/SpectoLabs/raymond v2.0.3-0.20240827093205-07f3a7bebd7d+incompatible // indirect
 	github.com/aymerick/raymond v2.0.2+incompatible // indirect
 	github.com/beevik/etree v1.8.1 // indirect
@@ -21,7 +21,7 @@ require (
 	github.com/corpix/uarand v0.2.0 // indirect
 	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/dsnet/compress v0.0.1 // indirect
-	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
+	github.com/gabriel-vasile/mimetype v1.4.17 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-playground/validator/v10 v10.30.6 // indirect
@@ -41,16 +41,16 @@ require (
 	github.com/robertkrimen/otto v0.5.1 // indirect
 	github.com/ryanuber/go-glob v1.0.0 // indirect
 	github.com/sirupsen/logrus v1.10.2 // indirect
-	github.com/tdewolff/minify/v2 v2.24.25 // indirect
-	github.com/tdewolff/parse/v2 v2.8.20 // indirect
+	github.com/tdewolff/minify/v2 v2.25.0 // indirect
+	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb // indirect
 	github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 // indirect
 	github.com/xeipuuv/gojsonschema v1.2.0 // indirect
-	golang.org/x/crypto v0.58.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
-	gonum.org/v1/gonum v0.17.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
+	gonum.org/v1/gonum v0.18.0 // indirect
 	gopkg.in/sourcemap.v1 v1.0.5 // indirect
-	k8s.io/client-go v0.37.2 // indirect
+	k8s.io/client-go v0.38.0 // indirect
 )

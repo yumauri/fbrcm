@@ -1,11 +1,11 @@
 # CLI end-to-end tests
 
 This directory is a separate Go module. The repository's normal `go test ./...`
-does not discover or run these tests; run them explicitly from `e2e/`.
+does not discover or run these tests; run `mise run test:e2e` from the root or run them explicitly from `e2e/`.
 
 The Build workflow runs this module's `golangci-lint run`, `go vet ./...`, and
 `go test -count=1 ./...` on branch pushes and pull requests. The Release workflow
-runs the same checks before publication. Tests use the default replay mode and
+calls the Build workflow before publication. Tests use the default replay mode and
 require no Firebase credentials; any failed check stops the job. Both workflows
 include the root and E2E `go.sum` files in the Go dependency cache key.
 
@@ -20,7 +20,7 @@ exactly and are sanitized before they are written.
 
 ## Requirements
 
-- Go 1.27.3 or newer, as declared by `e2e/go.mod`.
+- Go 1.27.5 or newer, as declared by `e2e/go.mod`.
 - Network access the first time Go downloads the E2E module dependencies.
 - No manual Hoverfly installation is required. Hoverfly is pinned as a Go tool
   dependency and the harness builds it automatically when `hoverfly` is not on

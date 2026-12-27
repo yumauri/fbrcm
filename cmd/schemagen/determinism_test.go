@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/yumauri/fbrcm/ops/contract"
 )
 
 func TestStageGeneratedContractIsByteDeterministic(t *testing.T) {
@@ -58,4 +60,26 @@ func generatedFiles(t *testing.T, root string) []string {
 	}
 	slices.Sort(result)
 	return result
+}
+
+func TestGeneratedContractCurrent(t *testing.T) {
+	t.Chdir(filepath.Join("..", ".."))
+	stage := t.TempDir()
+	stageGeneratedContract(stage)
+	dir := filepath.Join("schemas", "cli", contract.Version)
+	if !slices.Equal(generatedFiles(t, filepath.Join(stage, dir)), generatedFiles(t, dir)) {
+		t.Errorf("schema file list is stale, run mise run schema:generate")
+	}
+	for _, name := range generatedFiles(t, stage) {
+		want, err := os.ReadFile(filepath.Join(stage, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := os.ReadFile(name)
+		if err != nil {
+			t.Error(err)
+		} else if !bytes.Equal(got, want) {
+			t.Errorf("%s is stale, run mise run schema:generate", name)
+		}
+	}
 }

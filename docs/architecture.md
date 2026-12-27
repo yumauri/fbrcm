@@ -209,8 +209,7 @@ profile detection.
 Run the repository checks after implementation changes:
 
 ```sh
-golangci-lint run
-go test -race ./...
+mise run check
 ```
 
 Add tests at the layer being changed. Rendering changes should include the

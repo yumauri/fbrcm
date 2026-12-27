@@ -8,7 +8,7 @@ below remain subject to their respective terms.
 
 ======================================================================
 Component: The Go Programming Language runtime and standard library
-Version: go1.27.3
+Version: go1.27.5
 License: BSD-3-Clause
 Source: https://go.dev/
 
@@ -70,7 +70,7 @@ shall terminate as of the date such litigation is filed.
 
 ======================================================================
 Component: charm.land/bubbles/v2
-Version: v2.2.1
+Version: v2.2.2
 License: MIT
 Source: charm.land/bubbles/v2
 
@@ -101,7 +101,7 @@ SOFTWARE.
 
 ======================================================================
 Component: charm.land/bubbletea/v2
-Version: v2.1.1
+Version: v2.4.1
 License: MIT
 Source: charm.land/bubbletea/v2
 
@@ -132,7 +132,7 @@ SOFTWARE.
 
 ======================================================================
 Component: charm.land/lipgloss/v2
-Version: v2.1.0
+Version: v2.1.1
 License: MIT
 Source: charm.land/lipgloss/v2
 
@@ -472,6 +472,43 @@ SOFTWARE.
 
 
 ======================================================================
+Component: github.com/bits-and-blooms/bitset
+Version: v1.30.3
+License: BSD-3-Clause
+Source: github.com/bits-and-blooms/bitset
+
+--- LICENSE ---
+
+Copyright (c) 2014 the bitset authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+======================================================================
 Component: github.com/charmbracelet/colorprofile
 Version: v0.4.3
 License: MIT
@@ -504,7 +541,7 @@ SOFTWARE.
 
 ======================================================================
 Component: github.com/charmbracelet/ultraviolet
-Version: v0.0.0-20261023060817-a45b7c86333f
+Version: v0.0.0-20261216112014-4a8c41abade1
 License: MIT
 Source: github.com/charmbracelet/ultraviolet
 
@@ -535,7 +572,7 @@ SOFTWARE.
 
 ======================================================================
 Component: github.com/charmbracelet/x/ansi
-Version: v0.11.9
+Version: v0.12.2
 License: MIT
 Source: github.com/charmbracelet/x/ansi
 
@@ -769,7 +806,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ======================================================================
 Component: github.com/expr-lang/expr
-Version: v1.17.8
+Version: v1.18.2
 License: MIT
 Source: github.com/expr-lang/expr
 
@@ -866,7 +903,7 @@ SOFTWARE.
 
 ======================================================================
 Component: github.com/google/jsonschema-go
-Version: v0.4.3
+Version: v0.4.4
 License: MIT
 Source: github.com/google/jsonschema-go
 
@@ -1482,7 +1519,7 @@ Apache License
 
 ======================================================================
 Component: github.com/itchyny/gojq
-Version: v0.12.20
+Version: v0.12.21
 License: MIT
 Source: github.com/itchyny/gojq
 
@@ -1544,7 +1581,7 @@ SOFTWARE.
 
 ======================================================================
 Component: github.com/lucasb-eyer/go-colorful
-Version: v1.4.1
+Version: v1.5.0
 License: MIT
 Source: github.com/lucasb-eyer/go-colorful
 
@@ -1580,7 +1617,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ======================================================================
 Component: github.com/mattn/go-runewidth
-Version: v0.0.31
+Version: v0.0.34
 License: MIT
 Source: github.com/mattn/go-runewidth
 
@@ -1611,7 +1648,7 @@ SOFTWARE.
 
 ======================================================================
 Component: github.com/modelcontextprotocol/go-sdk
-Version: v1.8.0
+Version: v1.9.1
 License: Apache-2.0 AND MIT
 Source: github.com/modelcontextprotocol/go-sdk
 
@@ -1999,7 +2036,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ======================================================================
 Component: github.com/rivo/uniseg
-Version: v0.4.7
+Version: v0.4.8-0.20261110175422-3a370411ca06
 License: MIT
 Source: github.com/rivo/uniseg
 
@@ -2493,7 +2530,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ======================================================================
 Component: github.com/tailscale/hujson
-Version: v0.0.0-20260727124030-b80ff77dac4f
+Version: v0.0.0-20261214173757-8cf2fc3ee7af
 License: BSD-3-Clause
 Source: github.com/tailscale/hujson
 
@@ -2530,7 +2567,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ======================================================================
 Component: github.com/ua-parser/uap-go
-Version: v0.0.0-20261028195011-4cb30e998c4c
+Version: v0.0.0-20261216081616-4178930606d8
 License: Apache-2.0
 Source: github.com/ua-parser/uap-go
 
@@ -2619,7 +2656,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ======================================================================
 Component: github.com/xo/terminfo
-Version: v1.3.1
+Version: v1.3.2
 License: MIT
 Source: github.com/xo/terminfo
 
@@ -2859,7 +2896,7 @@ shall terminate as of the date such litigation is filed.
 
 ======================================================================
 Component: golang.org/x/sys
-Version: v0.50.0
+Version: v0.51.0
 License: BSD-3-Clause
 Source: golang.org/x/sys
 
@@ -2921,7 +2958,7 @@ shall terminate as of the date such litigation is filed.
 
 ======================================================================
 Component: golang.org/x/term
-Version: v0.48.0
+Version: v0.49.0
 License: BSD-3-Clause
 Source: golang.org/x/term
 
@@ -2983,7 +3020,7 @@ shall terminate as of the date such litigation is filed.
 
 ======================================================================
 Component: golang.org/x/text
-Version: v0.44.0
+Version: v0.45.0
 License: BSD-3-Clause
 Source: golang.org/x/text
 

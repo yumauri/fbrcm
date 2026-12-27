@@ -61,4 +61,4 @@
 
 ## Validation
 
-- After every implementation change, run the repository-wide `golangci-lint run` before handing off the result. Do not rely on tests or `go vet` alone.
+- After every implementation change, run `mise run check` before handing off the result. It includes repository-wide `golangci-lint run` for both Go modules. Do not rely on tests or `go vet` alone.

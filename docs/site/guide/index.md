@@ -96,7 +96,7 @@ scoop install fbrcm
 </template>
 <template #source>
 
-Install from source with Go 1.27.3 or newer:
+Install from source with Go 1.27.5 or newer:
 
 ```sh
 go install github.com/yumauri/fbrcm@latest

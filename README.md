@@ -91,7 +91,7 @@ scoop install fbrcm
 
 Download an archive from
 [GitHub Releases](https://github.com/yumauri/fbrcm/releases), or install from
-source with Go 1.27.3 or newer:
+source with Go 1.27.5 or newer:
 
 ```sh
 go install github.com/yumauri/fbrcm@latest
@@ -120,7 +120,7 @@ credentials.
 When both OAuth environment variables are unset, the generator produces an
 uncredentialed local build in which Google sign-in is unavailable. Setting only
 one variable is an error. The official release workflow requires both secrets
-and stops before building if either is missing, empty, or whitespace-only.
+and stops before the credentialed build if either is missing, empty, or whitespace-only.
 
 ## First run
 
@@ -345,7 +345,7 @@ fbrcm projects promote --help
 
 ## Build from source
 
-The module currently requires Go 1.27.3 or newer:
+The module currently requires Go 1.27.5 or newer:
 
 ```sh
 git clone https://github.com/yumauri/fbrcm.git
@@ -354,7 +354,33 @@ go build -o fbrcm .
 go test ./...
 ```
 
+### Development checks
+
+With [Mise](https://mise.jdx.dev/) installed, review and trust `mise.toml`,
+then run the same checks as CI from the repository root.
+
+```sh
+mise install
+mise run check
+```
+
+This checks dependency files without editing them, lints and vets both Go
+modules, runs race tests and [E2E replay](e2e/README.md), and verifies the
+build, machine contract, release tags, GoReleaser configuration and notices.
+Use `mise tasks` to list individual tasks. `mise run build` writes the local
+binary. `mise run schema:check` compares generated files in a temporary
+directory. Use `mise run schema:generate` to update them intentionally.
+
+`mise run release:snapshot` replaces `dist/` and builds all release archives
+with test OAuth credentials. It checks for plaintext credentials and verifies
+that the archives include third-party notices. Release tags must be
+`v`-prefixed semantic versions on commits reachable from `main`. The release
+workflow also requires a released machine contract.
+
 ### Documentation site
+
+Run `mise run docs:dev` for a local preview or `mise run docs:build` to
+test and build the site with the pinned Node.js version.
 
 The VitePress site uses curated Markdown under `docs/site/`. It also generates
 the website's command index and per-command reference pages from `docs/CLI.md`
